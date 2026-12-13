@@ -3,9 +3,8 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 
-const variantSchema = z
-  .object({ size: z.string().optional(), strength: z.string().optional(), price: z.number().optional() })
-  .optional();
+// Only the variant's identity is sent; create_order() looks up its price in the DB.
+const variantSchema = z.object({ size: z.string().optional(), strength: z.string().optional() }).optional();
 
 const shippingAddressSchema = z.object({
   street: z.string().min(5),
@@ -20,7 +19,7 @@ const createOrderSchema = z.object({
     .array(
       z.object({
         product_id: z.string().uuid(),
-        quantity: z.number().int().positive(),
+        quantity: z.number().int().positive().max(99),
         variant: variantSchema,
       })
     )
